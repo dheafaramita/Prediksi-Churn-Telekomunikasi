@@ -1,0 +1,1 @@
+Letakkan file churn_model.pth hasil training Google Colab di folder ini.

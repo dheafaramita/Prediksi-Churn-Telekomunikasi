@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediksi Churn Pelanggan Telekomunikasi</title>
+<style>
+  :root { --navy:#12304f; --teal:#1d8a99; --light:#eaf3f5; --text:#222; --muted:#5a6672; --bad:#c0392b; --good:#1e8e5a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background:#f4f7f9; color:var(--text); }
+  header { background:var(--navy); color:#fff; padding:28px 16px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.6rem; }
+  header p { margin:0; opacity:.85; }
+  main { max-width:880px; margin:24px auto; padding:0 16px 40px; }
+  .card { background:#fff; border-radius:12px; padding:20px; margin-bottom:18px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { margin:0 0 14px; font-size:1.1rem; color:var(--teal); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+  select, input { width:100%; padding:9px 10px; border:1px solid #c9d6df; border-radius:8px; font-size:.95rem; background:#fff; }
+  button { width:100%; padding:14px; border:0; border-radius:10px; background:var(--teal); color:#fff; font-size:1.05rem; font-weight:600; cursor:pointer; }
+  button:hover { background:#16707c; }
+  .result { border-left:6px solid var(--good); }
+  .result.bad { border-left-color:var(--bad); }
+  .result h2 { color:var(--text); }
+  .pct { font-size:2.6rem; font-weight:700; }
+  .bar { height:14px; background:#e3e9ee; border-radius:8px; overflow:hidden; margin:10px 0 14px; }
+  .bar span { display:block; height:100%; background:var(--good); }
+  .result.bad .bar span { background:var(--bad); }
+  .error { background:#fdecea; color:#8a1f11; padding:12px 14px; border-radius:8px; margin-bottom:16px; }
+  footer { text-align:center; color:var(--muted); font-size:.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Prediksi Churn Pelanggan Telekomunikasi</h1>
+  <p>Isi data pelanggan, lalu lihat probabilitas pelanggan berhenti berlangganan</p>
+</header>
+<main>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  {% if result %}
+  <div class="card result {{ 'bad' if result.churn else '' }}">
+    <h2>{{ 'Pelanggan berisiko CHURN' if result.churn else 'Pelanggan kemungkinan TETAP berlangganan' }}</h2>
+    <div class="pct">{{ result.prob }}%</div>
+    <div>probabilitas churn</div>
+    <div class="bar"><span style="width: {{ result.prob }}%"></span></div>
+    <div>{{ result.advice }}</div>
+  </div>
+  {% endif %}
+
+  <form method="post">
+    {% for sec in sections %}
+    <div class="card">
+      <h2>{{ sec.title }}</h2>
+      <div class="grid">
+        {% for f in sec.fields %}
+        <div>
+          <label for="{{ f.name }}">{{ f.label }}</label>
+          {% if f.kind == 'select' %}
+          <select id="{{ f.name }}" name="{{ f.name }}">
+            {% for o in f.options %}<option value="{{ o }}" {{ 'selected' if values[f.name] == o else '' }}>{{ o }}</option>{% endfor %}
+          </select>
+          {% elif f.kind == 'senior' %}
+          <select id="{{ f.name }}" name="{{ f.name }}">
+            <option value="0" {{ 'selected' if values[f.name] == '0' else '' }}>Tidak</option>
+            <option value="1" {{ 'selected' if values[f.name] == '1' else '' }}>Ya</option>
+          </select>
+          {% else %}
+          <input id="{{ f.name }}" name="{{ f.name }}" type="number" step="any" min="0" required value="{{ values[f.name] }}">
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    <button type="submit">Prediksi Churn</button>
+  </form>
+
+  {% if metrics %}
+  <p style="text-align:center;color:#5a6672;font-size:.85rem;margin-top:18px;">
+    Model PyTorch (neural network) | ROC-AUC uji {{ metrics.get('ROC-AUC', '-') }} | Recall churn {{ metrics.get('Recall', '-') }}
+  </p>
+  {% endif %}
+</main>
+<footer>Tugas Besar Machine Learning - Dhea Faramita (202343501496)</footer>
+</body>
+</html>
