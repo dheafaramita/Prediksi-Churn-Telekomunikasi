@@ -23,7 +23,7 @@ churn-app/
 pip install -r requirements.txt
 python app.py
 ```
-Buka http://127.0.0.1:5000 di browser, isi data pelanggan, lalu klik **Prediksi Churn**.
+Setelah menjalankan python app.py, buka http://127.0.0.1:5000 di browser pada komputer yang sama (alamat ini hanya bisa dibuka di komputer yang menjalankan aplikasi), isi data pelanggan, lalu klik **Prediksi Churn**.
 
 ## Cara kerja
 1. Pengguna mengisi data pelanggan di form web.
